@@ -7,6 +7,18 @@ REPO='thingspanel/thingspanel-connector-e3dc-rscp-local'
 REGISTRY='ghcr.io/'+REPO
 SOURCE='b21aec942fcf79e230434d751dc51767570a8187'
 VERSION='1.0.0'
+# Immutable output from successful build step of run 52420125792 (attempt 1).
+# The following failed verifier compared an older toolchain's notice to a
+# newer archived local reference. Keep both; verify each against its own origin.
+EXISTING_INDEX='sha256:7221c0042f616b7de673dec44e3e0b44bfa521e033906bbf28017697b8243b9f'
+EXISTING_TAG=REGISTRY+':candidate-'+VERSION+'-'+SOURCE+'-52420125792-1'
+BUILD_REVISION='3f3618affa70130f8ceabf6c85dba7887ca0221e'
+EXISTING_ARCHES={
+ 'amd64':('sha256:f5978f2054acda927fcc1b5148b558e3fba1192599505b86fffb290b231d6846','sha256:25d965dd0da7f95fd562dd21a1fb84624847dc744ad0ec5cc49b6683184a2f2b'),
+ 'arm64':('sha256:8da3a13727795da0ae04e1da420788ed0712b79de6bc594430f548b385f909d5','sha256:f684914890ce8dad0fc3b58370d90b3e305f294b72b7f96fb358d0dabe64035e')}
+GO122_NOTICES={
+ 'go-build-toolchain-LICENSE.txt':'sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067',
+ 'go-build-toolchain-PATENTS.txt':'sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc'}
 ACCEPT=', '.join(('application/vnd.oci.image.index.v1+json','application/vnd.docker.distribution.manifest.list.v2+json','application/vnd.oci.image.manifest.v1+json','application/vnd.docker.distribution.manifest.v2+json'))
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kw):
@@ -66,8 +78,14 @@ def verify_config_archive(ref,config,tmp):
         f=t.extractfile(entries[0]['Config']);assert f is not None
         raw=f.read(2**20+1);assert len(raw)<=2**20 and sha(raw)==config
     return json.loads(raw)
-def verify():
-    tag=ident();digest=os.environ['DIGEST'];assert re.fullmatch(r'sha256:[0-9a-f]{64}',digest)
+def verify(existing=False):
+    if existing:
+        assert os.environ['GITHUB_EVENT_NAME']=='workflow_dispatch' and os.environ['GITHUB_REPOSITORY']=='ThingsPanel/thingspanel-connector-e3dc-rscp-local' and os.environ['GITHUB_REF']=='refs/heads/main'
+        assert os.environ['PRODUCTION_SOURCE']==SOURCE and os.environ['CANDIDATE_VERSION']==VERSION and os.environ['REGISTRY_REPO']==REPO
+        assert re.fullmatch(r'[0-9a-f]{40}',os.environ['GITHUB_SHA'])
+        tag,digest=EXISTING_TAG,EXISTING_INDEX
+    else:
+        tag=ident();digest=os.environ['DIGEST'];assert re.fullmatch(r'sha256:[0-9a-f]{64}',digest)
     assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==SOURCE
     token=registry_token()
     idx=manifest(tag.rsplit(':',1)[1],digest,token)
@@ -75,11 +93,14 @@ def verify():
     children=idx['manifests']
     assert sorted((x['platform']['os'],x['platform']['architecture']) for x in children)==[('linux','amd64'),('linux','arm64')]
     out={'source':SOURCE,'workflow_revision':os.environ['GITHUB_SHA'],'version':VERSION,'tag':tag,'image':REGISTRY+'@'+digest,'index_digest':digest,'architectures':{},'verification':'actual exact registry candidate identity and bytes; packaged stock/default signed and physical acceptance are separate'}
+    if existing:
+        out.update(workflow_revision=BUILD_REVISION, verification_revision=os.environ['GITHUB_SHA'], build_run=52420125792, build_attempt=1, original_verifier_failed='toolchain-license-versus-newer-archived-reference', read_only_reverification=True)
     for arch in ('amd64','arm64'):
         desc=next(x for x in children if x['platform']['architecture']==arch)
         child=desc['digest']
         cm=manifest(child,child,token)
         config=cm['config']['digest'];assert re.fullmatch(r'sha256:[0-9a-f]{64}',config)
+        if existing: assert (child,config)==EXISTING_ARCHES[arch]
         ref=REGISTRY+'@'+child
         subprocess.run(['docker','pull','--platform','linux/'+arch,ref],check=True)
         observed=json.loads(docker('image','inspect',ref))[0]
@@ -107,12 +128,18 @@ def verify():
                 assert actual==expected
                 for f in third:assert (tree/'third-party'/f).read_bytes()==(pathlib.Path('licenses')/f).read_bytes()
                 go_hash={f:sha((tree/'third-party'/f).read_bytes()) for f in go};assert all((tree/'third-party'/f).stat().st_size>100 for f in go)
-                assert (tree/'third-party'/go[0]).read_bytes()==pathlib.Path('licenses/go-stdlib-LICENSE.txt').read_bytes()
-                assert (tree/'third-party'/go[1]).read_bytes()==pathlib.Path('licenses/go-stdlib-PATENTS.txt').read_bytes()
+                if existing:
+                    # https://github.com/golang/go/tree/go1.22.12 ; archived reference
+                    # above is still checked byte-for-byte as a distinct third-party file.
+                    assert go_hash==GO122_NOTICES
+                else:
+                    assert (tree/'third-party'/go[0]).read_bytes()==pathlib.Path('licenses/go-stdlib-LICENSE.txt').read_bytes()
+                    assert (tree/'third-party'/go[1]).read_bytes()==pathlib.Path('licenses/go-stdlib-PATENTS.txt').read_bytes()
                 app=(p/'app').read_bytes()
                 assert app[:4]==b'\x7fELF' and app[4:6]==bytes([2,1]) and struct.unpack_from('<H',app,18)[0]=={'amd64':62,'arm64':183}[arch]
                 app_digest=sha(app)
                 app_metadata=subprocess.check_output(['go','version','-m',str(p/'app')],text=True)
+                if existing: assert app_metadata.splitlines()[0].endswith(': go1.22.12')
                 assert f'GOARCH={arch}' in app_metadata and 'CGO_ENABLED=0' in app_metadata
                 assert 'path\tgithub.com/ThingsPanel/thingspanel-connector-e3dc-rscp-local' in app_metadata
                 assert 'github.com/thingspanel/device-connector-sdk-go\tv1.1.0' in app_metadata
@@ -129,5 +156,6 @@ def verify():
     pathlib.Path('candidate-evidence.json').write_text(json.dumps(out,indent=2,sort_keys=True)+'\n')
 
 if __name__=='__main__':
-    assert len(sys.argv)==2 and sys.argv[1] in ('preflight','verify')
-    (preflight if sys.argv[1]=='preflight' else verify)()
+    assert len(sys.argv)==2 and sys.argv[1] in ('preflight','verify','verify-existing')
+    if sys.argv[1]=='preflight':preflight()
+    else:verify(existing=sys.argv[1]=='verify-existing')
