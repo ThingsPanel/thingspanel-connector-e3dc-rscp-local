@@ -1,0 +1,49 @@
+name: P011 anonymous immutable archive preflight (read-only)
+on:
+  workflow_dispatch:
+    inputs:
+      approved_revision:
+        description: Exact independently approved exporter revision
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: p011-anonymous-archive-52420125792-1
+  cancel-in-progress: false
+jobs:
+  export:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'ThingsPanel/thingspanel-connector-e3dc-rscp-local' && github.ref == 'refs/heads/main' && inputs.approved_revision == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: b21aec942fcf79e230434d751dc51767570a8187
+          path: source
+          persist-credentials: false
+      - name: Verify exact source and official stock installer tool revision
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          [[ "$(git -C source rev-parse HEAD)" == b21aec942fcf79e230434d751dc51767570a8187 && -z "$(git -C source status --porcelain)" ]]
+          git init -q "$RUNNER_TEMP/stock-validator"
+          git -C "$RUNNER_TEMP/stock-validator" fetch --depth=1 https://github.com/ThingsPanel/thingspanel-installer.git refs/tags/v1.4.10
+          [[ "$(git -C "$RUNNER_TEMP/stock-validator" rev-parse 'FETCH_HEAD^{commit}')" == a2c8b50b8caea78b704056494ee2a0445151c03b ]]
+          git -C "$RUNNER_TEMP/stock-validator" checkout --detach -q FETCH_HEAD
+      - name: Download anonymous exact registry bytes, build deterministic stock archive preflight
+        run: |
+          set -euo pipefail
+          python3 ci/export-p011-anonymous.py source "$RUNNER_TEMP/stock-validator" "$RUNNER_TEMP/p011-export" "$RUNNER_TEMP/p011-registry-cache"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: P011-anonymous-archives-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/p011-export/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
