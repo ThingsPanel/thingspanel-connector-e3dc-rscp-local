@@ -1,0 +1,97 @@
+{
+  "sources": [
+    {
+      "url": "https://github.com/evcc-io/evcc/blob/458a0261dd771587cf944ce4dc2971eade9f9942/templates/definition/meter/e3dc-rscp.yaml",
+      "sha256": "dcceecd20628f3655839f375bdaaee34c00c98ca107c9e69d5baaff4da789c95",
+      "scope": "read-only meter facts; no control code copied"
+    },
+    {
+      "url": "https://github.com/evcc-io/evcc/blob/458a0261dd771587cf944ce4dc2971eade9f9942/meter/e3dc.go",
+      "sha256": "7aa6aedfd53f466f9a94360e68cce1cd3c0cbd51be77cd869894070115de9e79",
+      "scope": "read-only meter facts; no control code copied"
+    },
+    {
+      "url": "https://github.com/evcc-io/evcc/blob/458a0261dd771587cf944ce4dc2971eade9f9942/go.mod",
+      "sha256": "94f2eda841bd3d638e1d29a052bf7916ebaad2ef1b532db0bfa1855ef83b9ed2",
+      "scope": "read-only meter facts; no control code copied"
+    },
+    {
+      "url": "https://github.com/evcc-io/evcc/blob/458a0261dd771587cf944ce4dc2971eade9f9942/LICENSES/exclusions.md",
+      "sha256": "11c44b042f4eef11ec4f47d10e5c17c0dd6f3fd4007e3dde1655104bf845ce59",
+      "scope": "read-only meter facts; no control code copied"
+    },
+    {
+      "url": "https://github.com/evcc-io/evcc/blob/458a0261dd771587cf944ce4dc2971eade9f9942/templates/definition/charger/e3dc-rscp.yaml",
+      "sha256": "671bf7dc0d93a8b2a781ca21822c776aed52f0ed38b39dcca334ff9b3bc914f5",
+      "scope": "sponsorship metadata confirmation only; completely excluded"
+    },
+    {
+      "url": "https://github.com/spali/go-rscp/blob/4e52c1ad1a5a3f602d016afa8a2ec9bc30d0b8d3/rscp/constants.go",
+      "sha256": "8796df3315d3b79d218af85031cc307c3c81c7eb1bcc4a64a70c4185fa022338",
+      "scope": "protocol/auth read facts, MIT golden vector; no broad client used"
+    },
+    {
+      "url": "https://github.com/spali/go-rscp/blob/4e52c1ad1a5a3f602d016afa8a2ec9bc30d0b8d3/rscp/tag.go",
+      "sha256": "46783e77108a9f5824e200fd97cb354db787d4e1699960c4e0399611ba90f06a",
+      "scope": "protocol/auth read facts, MIT golden vector; no broad client used"
+    },
+    {
+      "url": "https://github.com/spali/go-rscp/blob/4e52c1ad1a5a3f602d016afa8a2ec9bc30d0b8d3/rscp/datatype.go",
+      "sha256": "f337ff6fda19b05362024a1aec9e46ddcfb6e0f19cb1236ba616ab2eb0049248",
+      "scope": "protocol/auth read facts, MIT golden vector; no broad client used"
+    },
+    {
+      "url": "https://github.com/spali/go-rscp/blob/4e52c1ad1a5a3f602d016afa8a2ec9bc30d0b8d3/rscp/tag_datatype.go",
+      "sha256": "8c32f6df82cc66fc692a0a28504004ef8742602ae46568227b014f6a14b9e048",
+      "scope": "protocol/auth read facts, MIT golden vector; no broad client used"
+    },
+    {
+      "url": "https://github.com/spali/go-rscp/blob/4e52c1ad1a5a3f602d016afa8a2ec9bc30d0b8d3/rscp/authlevel.go",
+      "sha256": "1eec38659ef0c642448eb1c1941d721c6d0e2caaf68eb9877cdd1fb09e92e3c5",
+      "scope": "protocol/auth read facts, MIT golden vector; no broad client used"
+    },
+    {
+      "url": "https://github.com/spali/go-rscp/blob/4e52c1ad1a5a3f602d016afa8a2ec9bc30d0b8d3/rscp/client.go",
+      "sha256": "edfd34361e56f62c4fb44cf397fb90624643aa994d5a9551769e7052e91dff74",
+      "scope": "protocol/auth read facts, MIT golden vector; no broad client used"
+    },
+    {
+      "url": "https://github.com/spali/go-rscp/blob/4e52c1ad1a5a3f602d016afa8a2ec9bc30d0b8d3/rscp/crypt.go",
+      "sha256": "ab74bb236d9c542dbb3bb446cad1a28fabc528a08067b2f25cccc0c60f937418",
+      "scope": "protocol/auth read facts, MIT golden vector; no broad client used"
+    },
+    {
+      "url": "https://github.com/spali/go-rscp/blob/4e52c1ad1a5a3f602d016afa8a2ec9bc30d0b8d3/rscp/reader.go",
+      "sha256": "6b0a031e8b49135ddef04ad761d4bb05ca10c33ea5822bf44bc85846fb2ca2e8",
+      "scope": "protocol/auth read facts, MIT golden vector; no broad client used"
+    },
+    {
+      "url": "https://github.com/spali/go-rscp/blob/4e52c1ad1a5a3f602d016afa8a2ec9bc30d0b8d3/rscp/writer.go",
+      "sha256": "ee655cca14fc8487c438f1c2d37c9be8a03594d308be597e45214cf7fdb63c54",
+      "scope": "protocol/auth read facts, MIT golden vector; no broad client used"
+    },
+    {
+      "url": "https://github.com/spali/go-rscp/blob/4e52c1ad1a5a3f602d016afa8a2ec9bc30d0b8d3/rscp/crypt_test.go",
+      "sha256": "a5c5a8f933bb86d5bcea44a10a6428d1c652a373c27ab8ce8c25b0db8797f0b2",
+      "scope": "protocol/auth read facts, MIT golden vector; no broad client used"
+    },
+    {
+      "url": "https://github.com/spali/go-rscp/blob/4e52c1ad1a5a3f602d016afa8a2ec9bc30d0b8d3/rscp/writer_test.go",
+      "sha256": "6438a6bd8ee65123cd81820c847873961c6994cab37a21fb020b1e269b5e8030",
+      "scope": "protocol/auth read facts, MIT golden vector; no broad client used"
+    },
+    {
+      "url": "https://github.com/spali/go-rscp/blob/4e52c1ad1a5a3f602d016afa8a2ec9bc30d0b8d3/LICENSE",
+      "sha256": "62b9b932cf5effd097de675f6604f05dc1fa57553ad5e25381563c0cd9a922b4"
+    },
+    {
+      "url": "https://github.com/azihsoyn/rijndael256/blob/d14eefa2b66b/LICENSE",
+      "sha256": "3223660e4305496a0b1601db6aab498c57d94633ffc9f7e2c53f4f69a1915859"
+    }
+  ],
+  "local_protocol_documentation": "https://python-e3dc.readthedocs.io/en/latest/index.html",
+  "official_docs_status": "E3/DC download portal full protocol specification not publicly accessible during cloud run; no credential or access circumvention. Pinned MIT library facts and primary source vectors used.",
+  "sdk_scaffold": "Public first-party Pantabox main 8fb125893ed6639989ed1d471e99eb72b20dcfe2 service lifecycle only",
+  "sdk_owner_grant": "https://github.com/ThingsPanel/device-connector-sdk-go/pull/1 b9d144ebf337200717dd606f10512f69ebc5607b",
+  "paid_charger": "Excluded: templates/definition/charger/e3dc-rscp.yaml explicitly requires sponsorship. No implementation copied or inspected."
+}

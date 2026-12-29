@@ -1,0 +1,4 @@
+# P011 acceptance
+Free meter only, exclude paid charger and controls. Source-backed three usage profiles, operator credentials used solely in authenticated read-only session; no actual device accesses.
+- Offline: synthetic encrypted localhost TCP, golden vector, block fragmentation, auth failure and malformed reply/CRC bounds tests, raw and normalized power/SOC, IDs, SDK actual callbacks and mock token rotation/lifecycle, local MQTT wire. See final test-results.txt.
+- Authenticated org repository names and local project names checked (no exact/brand match). No public repository, registry, market or image build. Actual official ThingsPanel v1.4.10 platform not performed; no physical validation. First-party free meter code Apache-2.0 authorized; paid charger excluded and vendor protocol rights pending. No release before private/local dedup, source review and actual platform gate.

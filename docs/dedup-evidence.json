@@ -1,0 +1,13 @@
+{
+  "checked_utc": "2026-12-27T20:05:57.767001+00:00",
+  "org": "ThingsPanel",
+  "scope": "Unauthenticated public-only cloud query; Mac workspace offline, private repo/PR and local dedup pending owner auth",
+  "public_repo_count": 146,
+  "matching_public_open_pr_count": 0,
+  "public_market_count": 16,
+  "market_endpoint": "https://r.thingspanel.cn/api/market/templates?page=1&page_size=100",
+  "keywords": "e3dc|e3/dc|rscp",
+  "public_matches": [],
+  "exact_target_repo_lookup_status": 404,
+  "reuse_decision": "P001 generic HTTP incompatible with binary authenticated encrypted local RSCP; public repo/market no equivalent found. Must recheck private/local before new public repository."
+}

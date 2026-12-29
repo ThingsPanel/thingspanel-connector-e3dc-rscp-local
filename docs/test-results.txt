@@ -1,0 +1,26 @@
+=== RUN   TestLocalMQTTWire
+--- PASS: TestLocalMQTTWire (0.08s)
+=== RUN   TestPinnedGoldenFrameAndEncryption
+--- PASS: TestPinnedGoldenFrameAndEncryption (0.00s)
+=== RUN   TestFreeMeterProfiles
+=== RUN   TestFreeMeterProfiles/grid
+=== RUN   TestFreeMeterProfiles/pv
+=== RUN   TestFreeMeterProfiles/battery
+--- PASS: TestFreeMeterProfiles (0.01s)
+    --- PASS: TestFreeMeterProfiles/grid (0.00s)
+    --- PASS: TestFreeMeterProfiles/pv (0.01s)
+    --- PASS: TestFreeMeterProfiles/battery (0.00s)
+=== RUN   TestBadAuthAndMalformedFrames
+--- PASS: TestBadAuthAndMalformedFrames (0.01s)
+=== RUN   TestGuardAndConfig
+--- PASS: TestGuardAndConfig (0.00s)
+=== RUN   TestSDKDiscoveryAndReadonly
+--- PASS: TestSDKDiscoveryAndReadonly (0.01s)
+=== RUN   TestMockPlatformLifecycle
+--- PASS: TestMockPlatformLifecycle (30.30s)
+=== RUN   TestIdentityReplacementFailsClosed
+--- PASS: TestIdentityReplacementFailsClosed (0.01s)
+PASS
+ok  	github.com/ThingsPanel/thingspanel-connector-e3dc-rscp-local	31.431s
+
+Go vet pass; CGO_ENABLED=0 Linux AMD64 and ARM64 builds pass.

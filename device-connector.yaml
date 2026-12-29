@@ -1,0 +1,25 @@
+apiVersion: device-connector/v1alpha1
+kind: DeviceConnectorManifest
+metadata:
+  name: e3dc-rscp-local
+  displayName: "E3/DC RSCP 本地计量（只读）"
+  connectorKey: e3dc-rscp-local
+  version: "1.0.0"
+spec:
+  image: registry.example.com/thingspanel/thingspanel-connector-e3dc-rscp-local:1.0.0
+  httpPort: 9001
+  healthCheckPath: /health
+  mqttTopicPrefix: "plugin/e3dc-rscp-local/"
+  deviceTypeSupport: direct
+  httpCallbacksEnabled: true
+  additionalInfo:
+    integration_kind: service_access
+  envVars:
+    LOG_LEVEL: "info"
+    SERVICE_SYNC_INTERVAL: "10s"
+    # RSCP_ALLOWED_CIDRS must be explicitly supplied by the operator; no default.
+  resources:
+    cpuRequest: "100m"
+    memoryRequest: "64Mi"
+    cpuLimit: "500m"
+    memoryLimit: "256Mi"

@@ -1,0 +1,11 @@
+{
+  "host": "192.0.2.10",
+  "port": 5033,
+  "username": "REPLACE_WITH_AUTHORIZED_USERNAME",
+  "password": "REPLACE_WITH_AUTHORIZED_PASSWORD",
+  "rscp_key": "REPLACE_WITH_AUTHORIZED_KEY",
+  "usage": "grid",
+  "external_power": true,
+  "timeout_seconds": 10,
+  "interval_seconds": 30
+}
