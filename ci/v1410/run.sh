@@ -178,7 +178,15 @@ grep -E '^PASS (GRID|PV|BAT) (bound device discovery|exact (recovery )?current v
 grep -E '^PASS (no fixture polling after all three unbind and drain|distinct actual per-device vouchers and foreign tenant read rejected)$' "$BASE/private/readback.log" >> "$E" || true
 if ((readback_rc)); then exit "$readback_rc"; fi
 note 'PASS actual-readback-unbind'
-step fixture-audit python3 "$CI/fixture_audit.py"
-cat "$BASE/private/fixture-audit.log" >> "$E"
+STAGE=fixture-audit
+note "START $STAGE"
+set +e
+python3 "$CI/fixture_audit.py" > "$BASE/private/fixture-audit.log" 2>&1
+audit_rc=$?
+set -e
+grep -E '^FIXTURE_AUDIT_FAIL (log_size|unapproved_event|ready_count|missing_denied_close|missing_non_user_close|missing_(baseline|bad_crc|wrong_serial|recovery)_(grid|pv|battery)|not_running|unavailable)$' "$BASE/private/fixture-audit.log" >> "$E" || true
+if ((audit_rc)); then exit "$audit_rc"; fi
+grep -Fx 'PASS independent encrypted simulator observed all exact query phases; denied authentication and elevated role closed before identity/read; no unapproved or extra request' "$BASE/private/fixture-audit.log" >> "$E"
+note "PASS $STAGE"
 note 'PASS three synthetic RSCP usages: real tenant discovery/binding, current/history, online/offline/recovery and unbind verified'
 note 'PASS PLATFORM ACCEPTANCE (synthetic-device test); physical hardware and formal release NOT tested'
