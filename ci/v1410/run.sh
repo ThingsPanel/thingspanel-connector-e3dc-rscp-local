@@ -43,7 +43,7 @@ PYDIAG
   exit "$rc"
 }
 trap finish EXIT
-note "P011 real platform acceptance: Linux x86_64 GitHub-hosted Docker Engine, no registry/market publication, synthetic fixtures only"
+note "P011 exact packaged platform acceptance: Linux x86_64 GitHub-hosted Docker Engine, no registry/market publication, synthetic fixtures only"
 note "source $(git rev-parse HEAD)"
 note "installer v1.4.10 commit a2c8b50b8caea78b704056494ee2a0445151c03b (frontend 1.4.10; backend/encore/broker 1.4.9)"
 # codeload gzip bytes can differ across regions; verify the actual immutable Git
@@ -123,18 +123,39 @@ STAGE=official-agent-checksum
 printf '%s  %s\n' 'baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656' "$BASE/private/tp-agent-linux-amd64" | sha256sum -c --status
 chmod 700 "$BASE/private/tp-agent-linux-amd64"
 note 'PASS official unmodified linux/amd64 Agent SHA256 baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656 (release plugin-connectors-v1.0.2; architecture-specific binary, no embedded VCS revision)'
-# Build only a local image. No login, push, registry publication, or marketplace calls.
-step build-local-image docker build --platform linux/amd64 -t "$TP819_PROJECT-p011:local" "$REPO"
+# Immutable existing candidate from source b21aec9, independently verified in
+# read-only run 52421101768. No rebuild, alternate tag, or fallback.
+[[ "$P011_CANDIDATE_REF" == ghcr.io/thingspanel/thingspanel-connector-e3dc-rscp-local@sha256:f5978f2054acda927fcc1b5148b558e3fba1192599505b86fffb290b231d6846 ]]
+[[ "$P011_CANDIDATE_CONFIG" == sha256:25d965dd0da7f95fd562dd21a1fb84624847dc744ad0ec5cc49b6683184a2f2b ]]
+[[ "$P011_CANDIDATE_APP" == sha256:f907cb2e8e40d4fc10514597ba2f6eb282414909f1ce4e9636fd086d276a2295 ]]
+step pull-exact-candidate docker pull --platform linux/amd64 "$P011_CANDIDATE_REF"
 STAGE=image-policy
-IMAGE=$(docker image inspect "$TP819_PROJECT-p011:local" --format '{{.Id}}')
-[[ "$IMAGE" =~ ^sha256:[0-9a-f]{64}$ ]]
-python3 - "$IMAGE" <<'PY' > "$BASE/private/image-policy.log" 2>&1
-import json,subprocess,sys
-x=json.loads(subprocess.check_output(['docker','image','inspect',sys.argv[1]]))[0]; assert x['Os']=='linux' and x['Architecture']=='amd64'
+IMAGE=$(docker image inspect "$P011_CANDIDATE_REF" --format '{{.Id}}')
+[[ "$IMAGE" == "$P011_CANDIDATE_CONFIG" ]]
+python3 - "$P011_CANDIDATE_REF" "$REPO" "$BASE/private" <<'PYIMAGE' > "$BASE/private/image-policy.log" 2>&1
+import hashlib,json,subprocess,sys,pathlib,os,re
+ref,repo,private=sys.argv[1:]
+x=json.loads(subprocess.check_output(['docker','image','inspect',ref]))[0]; assert x['Os']=='linux' and x['Architecture']=='amd64'
 c=x['Config']; assert not c.get('Labels') and not c.get('Volumes') and not c.get('OnBuild')
-assert c.get('User')=='65534:65534' and c.get('Entrypoint')==['/app']
-PY
-note "PASS local image $IMAGE linux/amd64; UID/GID 65534:65534 /app; no labels/volumes/onbuild"
+assert c.get('User')=='65534:65534' and c.get('Entrypoint')==['/app'] and set(c.get('ExposedPorts',{}))=={'9001/tcp'}
+cid=subprocess.check_output(['docker','create','--platform','linux/amd64',ref],text=True).strip();assert re.fullmatch(r'[0-9a-f]{64}',cid)
+p=pathlib.Path(private)/'candidate-bytecheck';p.mkdir();repo=pathlib.Path(repo)
+try:
+ subprocess.run(['docker','cp',cid+':/app',str(p/'app')],check=True)
+ subprocess.run(['docker','cp',cid+':/licenses',str(p/'licenses')],check=True)
+ def sha(path):return 'sha256:'+hashlib.sha256(path.read_bytes()).hexdigest()
+ assert sha(p/'app')==os.environ['P011_CANDIDATE_APP']
+ first={'LICENSE': 'sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30', 'LICENSE_SCOPE.md': 'sha256:31b35be4e5c3871dc6133f8570f68ace2d22f5061c2d7caf28bbe7e5895d9fbf', 'NOTICE': 'sha256:3a03496ad91c9f587233401330138c9472a11051e236d22d7656b78413bc253f'}
+ for name,digest in first.items():
+  assert sha(p/'licenses'/name)==digest and (p/'licenses'/name).read_bytes()==(repo/name).read_bytes()
+ go={'go-build-toolchain-LICENSE.txt': 'sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067', 'go-build-toolchain-PATENTS.txt': 'sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc'}
+ for name,digest in go.items():assert sha(p/'licenses'/'third-party'/name)==digest
+ third={f.relative_to(repo/'licenses').as_posix():f for f in (repo/'licenses').rglob('*') if f.is_file()};assert len(third)==12
+ for name,src in third.items():assert (p/'licenses'/'third-party'/name).read_bytes()==src.read_bytes()
+ assert {f.relative_to(p/'licenses').as_posix() for f in (p/'licenses').rglob('*') if f.is_file()}==set(first)|{'third-party/'+name for name in set(third)|set(go)}
+finally:subprocess.run(['docker','rm',cid],check=True,stdout=subprocess.DEVNULL)
+PYIMAGE
+note "PASS immutable candidate $P011_CANDIDATE_REF exact config $IMAGE and /app $P011_CANDIDATE_APP linux/amd64; rootless policy and all source/toolchain license bytes; no connector image rebuild"
 step image-license-policy docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --entrypoint /bin/sh "$IMAGE" -c 'test "$(id -u):$(id -g)" = 65534:65534 && test -s /licenses/LICENSE && test -s /licenses/LICENSE_SCOPE.md && test -s /licenses/NOTICE && test -s /licenses/third-party/go-build-toolchain-LICENSE.txt && test -s /licenses/third-party/go-build-toolchain-PATENTS.txt && test -s /licenses/third-party/go-rscp-v0.2.3-reference-MIT.txt && test -s /licenses/third-party/rijndael256-MIT.txt && test -s /licenses/third-party/thingspanel-sdk/LICENSE_SCOPE.md'
 # Signed operator catalog with a unique key for this disposable runner only.
 step lab-signing-key openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out "$BASE/private/trust/lab-only-key.pem"
@@ -189,4 +210,4 @@ if ((audit_rc)); then exit "$audit_rc"; fi
 grep -Fx 'PASS independent encrypted simulator observed all exact query phases; denied authentication and elevated role closed before identity/read; no unapproved or extra request' "$BASE/private/fixture-audit.log" >> "$E"
 note "PASS $STAGE"
 note 'PASS three synthetic RSCP usages: real tenant discovery/binding, current/history, online/offline/recovery and unbind verified'
-note 'PASS PLATFORM ACCEPTANCE (synthetic-device test); physical hardware and formal release NOT tested'
+note 'PASS EXACT PACKAGED PLATFORM ACCEPTANCE (synthetic-device test); physical hardware and formal signed default release NOT tested'
