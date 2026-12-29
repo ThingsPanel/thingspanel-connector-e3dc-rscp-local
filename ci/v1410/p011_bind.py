@@ -11,13 +11,8 @@ assert all(k in json.dumps(form) for k in ('rscp_key','usage','username'))
 HOST='172.31.219.240'
 SERIAL='TP819-P011-ONLY-SYNTHETIC'
 base={'host':HOST,'port':5033,'username':'fixture-e3dc-user','password':'fixture-e3dc-password','rscp_key':'fixture-rscp-key','interval_seconds':10,'timeout_seconds':10}
-bad={**base,'usage':'grid','password':'fixture-intentionally-wrong'}
-try:
-    res=api('GET','/api/v1/service/access/device/list',tenant,query={'voucher':json.dumps(bad),'page':1,'page_size':10})
-except RuntimeError:
-    pass # independent fixture verifies real denied authentication and close before reads.
-else:
-    assert not res.get('list'), 'bad credentials returned device'
+from negative_discovery import verify_bad_auth
+verify_bad_auth(api,tenant,pid,base)
 state={}
 for task,usage,expected,recovery in [
  ('GRID','grid',{'grid_power_w':-320},{'grid_power_w':0}),
